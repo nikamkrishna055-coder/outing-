@@ -1,0 +1,2 @@
+import Link from "next/link";
+export default function VerifyPage() { return <main className="auth-page"><Link href="/" className="brand"><span className="brand-mark">◒</span>out<span>ing</span></Link><section className="auth-card"><span className="section-kicker">EMAIL & PASSWORD</span><h1>You’re ready to sign in.</h1><p>Outing now uses email and password authentication, so there’s no code to enter.</p><Link className="button button-primary auth-button" href="/login">Go to sign in →</Link><Link className="back-link" href="/">Back to home</Link></section></main> }
