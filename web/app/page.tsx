@@ -4,14 +4,14 @@ export default function Home() {
   return (
     <main className="marketing-page">
       <nav className="marketing-nav">
-        <Link href="/" className="brand"><span className="brand-mark">◒</span>out<span>ing</span></Link>
+        <Link href="/" className="brand"><span className="brand-mark">◒</span>Agree<span>Go</span></Link>
         <div className="nav-links"><a href="#how">How it works</a><Link href="/login">Login</Link><Link href="/login" className="button button-primary">Get started <span>→</span></Link></div>
       </nav>
 
       <section className="hero-section">
         <div className="eyebrow"><span className="spark">✦</span> GROUP PLANNING, FINALLY CALM</div>
         <h1>Make plans everyone<br />actually <em>loves.</em></h1>
-        <p className="hero-copy">Outing turns a noisy group chat into one plan that fits everyone — time, taste, budget and all.</p>
+        <p className="hero-copy">AgreeGo turns a noisy group chat into one plan that fits everyone — time, taste, budget and all.</p>
         <div className="planner-box">
           <div className="planner-label">✦ Plan our next outing</div>
           <div className="planner-input-row"><span>Sign in to start planning with your group</span><Link href="/login" className="send-button" aria-label="Sign in">→</Link></div>
@@ -34,7 +34,7 @@ export default function Home() {
       </section>
 
       <section className="closing-cta"><div><span className="section-kicker light">NO MORE &ldquo;SO WHAT&apos;S THE PLAN?&rdquo;</span><h2>Your next great<br />outing is waiting.</h2></div><Link href="/events/new" className="button button-primary large">Start planning <span>→</span></Link></section>
-      <footer><span className="brand"><span className="brand-mark">◒</span>out<span>ing</span></span><span>Made for friends who want to actually meet up.</span><span>© 2026 Outing</span></footer>
+      <footer><span className="brand"><span className="brand-mark">◒</span>Agree<span>Go</span></span><span>Made for friends who want to actually meet up.</span><span>© 2026 AgreeGo</span></footer>
     </main>
   );
 }

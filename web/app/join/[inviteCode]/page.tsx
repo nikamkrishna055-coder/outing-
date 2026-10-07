@@ -20,7 +20,7 @@ export default function JoinPage() {
       setInvite(snapshot.data()); setState("ready");
     }).catch(() => setState("invalid"));
   }, [inviteCode, user, loading]);
-  return <main className="auth-page invite-page"><Link href="/" className="brand"><span className="brand-mark">◒</span>out<span>ing</span></Link><section className="auth-card invite-card">
+  return <main className="auth-page invite-page"><Link href="/" className="brand"><span className="brand-mark">◒</span>Agree<span>Go</span></Link><section className="auth-card invite-card">
     <span className="section-kicker">GROUP INVITE</span>
     <h1>{state === "loading" ? "Checking this invite…" : state === "login" ? "Sign in to continue." : state === "ready" ? "You’ve been invited." : "This invite isn’t available."}</h1>
     {state === "ready" && <><p>Invite type: {String(invite?.type || "group")}</p><p>Joining requires the AgreeGo invite service to be deployed.</p></>}

@@ -63,7 +63,7 @@ export function AuthForm() {
   }
 
   return <form className="auth-form" onSubmit={submit}>
-    <span className="section-kicker">{isRegistering ? "JOIN OUTING" : "WELCOME BACK"}</span>
+    <span className="section-kicker">{isRegistering ? "JOIN AGREEGO" : "WELCOME BACK"}</span>
     <h1>{isRegistering ? "Start making better plans." : "Let’s make a plan."}</h1>
     <p>{isRegistering ? "Create an account with your email and a password." : "Sign in with your email and password to pick up where your group left off."}</p>
     {isRegistering && <label>Display name<input required value={displayName} onChange={(event) => setDisplayName(event.target.value)} placeholder="What should friends call you?" /></label>}

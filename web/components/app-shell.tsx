@@ -55,11 +55,14 @@ export function AppShell({ children }: Readonly<{ children: React.ReactNode }>) 
 
   return <div className="app-frame">
     <aside className="sidebar">
-      <Link href="/" className="brand"><span className="brand-mark">◒</span>out<span>ing</span></Link>
+      <Link href="/" className="brand"><span className="brand-mark">◒</span>Agree<span>Go</span></Link>
       <span className="nav-section-label">MAIN MENU</span>
       <nav className="side-nav">{nav.map(([icon, label, href]) => <Link className={isActive(label, href) ? "active" : ""} href={href} key={label}><span className="side-icon"><Icon name={icon}/></span>{label}</Link>)}</nav>
       <span className="nav-section-label" style={{ marginTop: 28 }}>MORE</span>
-      <nav className="side-nav"><Link className={pathname === "/profile" ? "active" : ""} href="/profile"><span className="side-icon"><Icon name="profile"/></span>Profile</Link></nav>
+      <nav className="side-nav">
+        <Link className={pathname.startsWith("/events/import") ? "active" : ""} href="/events/import"><span className="side-icon"><Icon name="import"/></span>Import chat</Link>
+        <Link className={pathname === "/profile" ? "active" : ""} href="/profile"><span className="side-icon"><Icon name="profile"/></span>Profile</Link>
+      </nav>
       <div className="sidebar-bottom"><p>Bring the whole crew</p><span>One link is all your friends need to join.</span><Link href="/events/new" className="button button-primary">Invite friends</Link></div>
     </aside>
     <main className="workspace">{children}</main>
@@ -79,5 +82,5 @@ export function AppHeader({ title, subtitle }: { title: string; subtitle: string
   const { user } = useAuth();
   const displayName = user?.displayName || user?.email?.split("@")[0] || "Friend";
   const initials = displayName.slice(0, 2).toUpperCase();
-  return <header className="app-header"><div className="header-copy"><span className="header-eyebrow">YOUR OUTINGS</span><h1>{title}</h1><p>{subtitle}</p></div><div className="header-tools"><label className="search-wrap"><input className="search" aria-label="Search" placeholder="Search anything"/><Icon name="search" size={16}/></label><button className="circle-tool" aria-label="Notifications"><Icon name="bell" size={17}/><i className="notice-dot" /></button><Link className="circle-tool" aria-label="Settings" href="/profile"><Icon name="settings" size={17}/></Link><div className="user-mini"><span className="avatar">{initials}</span><div><b>{displayName}</b><span>Signed in</span></div>{user && <button className="sign-out-mini" onClick={() => void signOut(auth)}>Sign out</button>}</div></div></header>;
+  return <header className="app-header"><div className="header-copy"><span className="header-eyebrow">YOUR PLANS</span><h1>{title}</h1><p>{subtitle}</p></div><div className="header-tools"><label className="search-wrap"><input className="search" aria-label="Search" placeholder="Search anything"/><Icon name="search" size={16}/></label><button className="circle-tool" aria-label="Notifications"><Icon name="bell" size={17}/><i className="notice-dot" /></button><Link className="circle-tool" aria-label="Settings" href="/profile"><Icon name="settings" size={17}/></Link><div className="user-mini"><span className="avatar">{initials}</span><div><b>{displayName}</b><span>Signed in</span></div>{user && <button className="sign-out-mini" onClick={() => void signOut(auth)}>Sign out</button>}</div></div></header>;
 }
