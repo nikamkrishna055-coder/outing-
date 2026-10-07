@@ -8,6 +8,7 @@ import { AppShell, AppHeader } from "./app-shell";
 import { useAuth } from "./auth-provider";
 import { db } from "../lib/firebase";
 import { subscribeToEvent, type OutingEvent } from "../lib/firestore-data";
+import { PaymentDetail, type PaymentPlan } from "./payment-content";
 
 type View = "overview" | "preferences" | "ideas" | "availability" | "vote" | "plan" | "simulator" | "deadlock" | "finalize" | "payments";
 type Row = { id: string; [key: string]: unknown };
@@ -19,7 +20,7 @@ function EventWorkspaceContent({ view }: { view: View }) {
   const [event, setEvent] = useState<OutingEvent | null>(null);
   const [ideas, setIdeas] = useState<Row[]>([]);
   const [participants, setParticipants] = useState<Row[]>([]);
-  const [plans, setPlans] = useState<Row[]>([]);
+  const [plans, setPlans] = useState<PaymentPlan[]>([]);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [saving, setSaving] = useState(false);
@@ -33,7 +34,7 @@ function EventWorkspaceContent({ view }: { view: View }) {
   useEffect(() => subscribeToEvent(eventId, setEvent, () => setError("Couldn’t load this event.")), [eventId]);
   useEffect(() => onSnapshot(collection(db, "events", eventId, "ideas"), (snapshot) => setIdeas(snapshot.docs.map((item) => ({ id: item.id, ...item.data() }))), () => setError("Couldn’t load event ideas.")), [eventId]);
   useEffect(() => onSnapshot(collection(db, "events", eventId, "participants"), (snapshot) => setParticipants(snapshot.docs.map((item) => ({ id: item.id, ...item.data() }))), () => setError("Couldn’t load event participants.")), [eventId]);
-  useEffect(() => onSnapshot(collection(db, "events", eventId, "plans"), (snapshot) => setPlans(snapshot.docs.map((item) => ({ id: item.id, ...item.data() }))), () => setError("Couldn’t load event plans.")), [eventId]);
+  useEffect(() => onSnapshot(collection(db, "events", eventId, "plans"), (snapshot) => setPlans(snapshot.docs.map((item) => ({ id: item.id, ...item.data() } as PaymentPlan))), () => setError("Couldn’t load event plans.")), [eventId]);
 
   async function submitIdea(formEvent: FormEvent<HTMLFormElement>) {
     formEvent.preventDefault();
@@ -98,6 +99,7 @@ function EventWorkspaceContent({ view }: { view: View }) {
 
   if (!event) return <AppShell><AppHeader title="Event" subtitle={error || "Loading event…"} /><Link href="/events">← Your events</Link></AppShell>;
   const current = view === "overview" ? "" : view === "plan" ? "plan" : view;
+  const paymentPlan = plans.find((plan) => plan.id === event.lockedPlanId) || plans.find((plan) => plan.status === "locked") || null;
   return <AppShell><AppHeader title={event.title} subtitle={`${event.status.replaceAll("_", " ")} · ${event.participantCount} participants`} />
     <div className="event-page"><div className="event-top"><Link className="back-link" href="/events">← Your events</Link><span>{event.currency}</span></div>
       <div className="event-title-row"><div><h1 className="event-name">{event.title}</h1><span className="category-badge">{event.status.replaceAll("_", " ")}</span></div><span className="subtle">{event.locationHint || "Location not set"}</span></div>
@@ -109,7 +111,8 @@ function EventWorkspaceContent({ view }: { view: View }) {
       {view === "preferences" && <section className="card preference-entry"><span className="section-kicker">PRIVATE TO YOU</span><h2>What would make this outing work for you?</h2><p className="subtle">This note is stored as a private constraint on this event.</p><form className="settings-stack" onSubmit={submitConstraint}><textarea required value={constraintText} onChange={(e) => setConstraintText(e.target.value)} placeholder="Share your budget, preferences, or other constraints…" aria-label="Your private preference"/><button className="button button-primary" disabled={saving}>{saving ? "Saving…" : "Save preference"}</button></form></section>}
       {view === "availability" && <section className="card availability-card"><h2>When are you free?</h2><p className="subtle">Add one availability window. Your group can compare submitted time slots.</p><form className="settings-stack" onSubmit={saveAvailability}><label>From<input required type="datetime-local" value={freeFrom} onChange={(e) => setFreeFrom(e.target.value)} /></label><label>Until<input required type="datetime-local" value={freeUntil} onChange={(e) => setFreeUntil(e.target.value)} /></label><button className="button button-primary" disabled={saving}>{saving ? "Saving…" : "Save availability"}</button></form></section>}
       {view === "vote" && <section className="card rank-card"><h2>Rank the ideas</h2><p className="subtle">Choose ideas in your preferred order.</p>{ideas.map((idea) => <label className="rank-item" key={idea.id}><input type="checkbox" checked={ranked.includes(idea.id)} onChange={(e) => setRanked((current) => e.target.checked ? [...current, idea.id] : current.filter((id) => id !== idea.id))} /><span className="rank-number">{ranked.indexOf(idea.id) + 1 || "–"}</span><span><b>{String(idea.title || "Untitled idea")}</b><small>{typeof idea.estCostPerHead === "number" ? `₹${(idea.estCostPerHead / 100).toFixed(0)} per person` : "Cost not set"}</small></span></label>)}{!ideas.length && <p className="subtle">Voting opens after your group adds ideas.</p>}<button className="button button-primary" disabled={saving || !ranked.length} onClick={() => void saveVote()}>{saving ? "Saving…" : "Save my ranking"}</button></section>}
-      {["plan", "finalize", "payments", "simulator", "deadlock"].includes(view) && <section className="card"><span className="section-kicker">{view.toUpperCase()}</span><h2>{view === "plan" ? "Plan recommendation" : view === "finalize" ? "Finalize the plan" : view === "payments" ? "Payments" : view === "deadlock" ? "Resolve a tie" : "What-if planning"}</h2>{plans.length ? plans.map((plan) => <article className="timeline-item" key={plan.id}><i>✓</i><span><b>{String(plan.title || "Plan")}</b><small>{String(plan.status || "")}</small></span></article>) : <p className="subtle">There are no plans saved for this event yet. Plan recommendations, plan locking, payment splits, and scenario analysis require the backend functions described in the Firestore schema.</p>}</section>}
+      {view === "payments" && <PaymentDetail event={event} plan={paymentPlan} participants={participants} />}
+      {["plan", "finalize", "simulator", "deadlock"].includes(view) && <section className="card"><span className="section-kicker">{view.toUpperCase()}</span><h2>{view === "plan" ? "Plan recommendation" : view === "finalize" ? "Finalize the plan" : view === "deadlock" ? "Resolve a tie" : "What-if planning"}</h2>{plans.length ? plans.map((plan) => <article className="timeline-item" key={plan.id}><i>✓</i><span><b>{String(plan.title || "Plan")}</b><small>{String(plan.status || "")}</small></span></article>) : <p className="subtle">There are no plans saved for this event yet. Plan recommendations and scenario analysis require the backend functions described in the Firestore schema.</p>}</section>}
     </div>
   </AppShell>;
 }

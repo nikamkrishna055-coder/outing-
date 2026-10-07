@@ -13,6 +13,8 @@ const nav: Array<[IconName, string, string]> = [
   ["home", "Dashboard", "/dashboard"],
   ["groups", "Groups", "/groups"],
   ["events", "Events", "/events"],
+  ["calendar", "Calendar", "/calendar"],
+  ["payments", "Payments", "/payments"],
 ];
 
 function Icon({ name, size = 18 }: { name: IconName; size?: number }) {
@@ -45,8 +47,8 @@ export function AppShell({ children }: Readonly<{ children: React.ReactNode }>) 
   const isActive = (label: string, href: string) => {
     if (label === "Dashboard") return pathname === href;
     if (label === "Groups") return pathname.startsWith("/groups");
-    if (label === "Calendar") return pathname.endsWith("/availability");
-    if (label === "Payments") return pathname.endsWith("/payments");
+    if (label === "Calendar") return pathname === "/calendar";
+    if (label === "Payments") return pathname === "/payments" || pathname.endsWith("/payments");
     if (label === "Events") return pathname.startsWith("/events") && !pathname.endsWith("/availability") && !pathname.endsWith("/payments");
     return false;
   };
@@ -65,7 +67,9 @@ export function AppShell({ children }: Readonly<{ children: React.ReactNode }>) 
       <Link className={pathname === "/dashboard" ? "active" : ""} href="/dashboard"><Icon name="home"/><span>Home</span></Link>
       <Link className={pathname.startsWith("/groups") ? "active" : ""} href="/groups"><Icon name="groups"/><span>Groups</span></Link>
       <Link className="mobile-create" href="/events/new" aria-label="Create event"><Icon name="plus" size={23}/></Link>
-      <Link className={pathname.startsWith("/events") ? "active" : ""} href="/events"><Icon name="events"/><span>Events</span></Link>
+      <Link className={pathname.startsWith("/events") && !pathname.endsWith("/payments") ? "active" : ""} href="/events"><Icon name="events"/><span>Events</span></Link>
+      <Link className={pathname === "/calendar" ? "active" : ""} href="/calendar"><Icon name="calendar"/><span>Calendar</span></Link>
+      <Link className={pathname === "/payments" || pathname.endsWith("/payments") ? "active" : ""} href="/payments"><Icon name="payments"/><span>Payments</span></Link>
       <Link className={pathname === "/profile" ? "active" : ""} href="/profile"><Icon name="profile"/><span>Profile</span></Link>
     </nav>
   </div>;

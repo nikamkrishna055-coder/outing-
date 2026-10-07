@@ -2,7 +2,6 @@ import {
   collection,
   doc,
   onSnapshot,
-  orderBy,
   query,
   where,
   type DocumentData,
@@ -45,7 +44,9 @@ export type OutingEvent = {
   participantIds: string[];
   participantCount: number;
   locationHint: string | null;
+  dateRange?: { start?: unknown; end?: unknown } | null;
   currency: string;
+  lockedPlanId?: string | null;
   topIdeaId?: string | null;
   topFitScore?: number | null;
   createdAt?: unknown;
@@ -56,14 +57,29 @@ function withId<T>(snapshot: QueryDocumentSnapshot<DocumentData>): T & { id: str
   return { id: snapshot.id, ...snapshot.data() } as T & { id: string };
 }
 
+export function toDate(value: unknown): Date | null {
+  if (value instanceof Date) return Number.isNaN(value.getTime()) ? null : value;
+  if (value && typeof value === "object" && "toDate" in value && typeof value.toDate === "function") {
+    const date = value.toDate();
+    return date instanceof Date && !Number.isNaN(date.getTime()) ? date : null;
+  }
+  return null;
+}
+
+function newestFirst<T extends { updatedAt?: unknown; createdAt?: unknown }>(items: T[]): T[] {
+  return items.sort((left, right) =>
+    (toDate(right.updatedAt ?? right.createdAt)?.getTime() ?? 0) -
+    (toDate(left.updatedAt ?? left.createdAt)?.getTime() ?? 0));
+}
+
 export function subscribeToMyGroups(uid: string, callback: (groups: Group[]) => void, onError: (error: Error) => void): Unsubscribe {
-  const groupsQuery = query(collection(db, "groups"), where("memberIds", "array-contains", uid), orderBy("updatedAt", "desc"));
-  return onSnapshot(groupsQuery, (snapshot) => callback(snapshot.docs.map((item) => withId<Group>(item))), onError);
+  const groupsQuery = query(collection(db, "groups"), where("memberIds", "array-contains", uid));
+  return onSnapshot(groupsQuery, (snapshot) => callback(newestFirst(snapshot.docs.map((item) => withId<Group>(item)))), onError);
 }
 
 export function subscribeToMyEvents(uid: string, callback: (events: OutingEvent[]) => void, onError: (error: Error) => void): Unsubscribe {
-  const eventsQuery = query(collection(db, "events"), where("participantIds", "array-contains", uid), orderBy("updatedAt", "desc"));
-  return onSnapshot(eventsQuery, (snapshot) => callback(snapshot.docs.map((item) => withId<OutingEvent>(item))), onError);
+  const eventsQuery = query(collection(db, "events"), where("participantIds", "array-contains", uid));
+  return onSnapshot(eventsQuery, (snapshot) => callback(newestFirst(snapshot.docs.map((item) => withId<OutingEvent>(item)))), onError);
 }
 
 export function subscribeToGroup(groupId: string, callback: (group: Group | null) => void, onError: (error: Error) => void): Unsubscribe {

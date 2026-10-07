@@ -1,6 +1,6 @@
 "use client";
 
-import { collection, doc, serverTimestamp, writeBatch } from "firebase/firestore";
+import { collection, doc, serverTimestamp, Timestamp, writeBatch } from "firebase/firestore";
 import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { db } from "../lib/firebase";
@@ -15,6 +15,7 @@ export function EventCreator() {
   const [groups, setGroups] = useState<Group[]>([]);
   const [groupsLoading, setGroupsLoading] = useState(true);
   const [groupId, setGroupId] = useState("");
+  const [eventDate, setEventDate] = useState("");
   const { user, loading } = useAuth();
   const router = useRouter();
   const [requestedGroup, setRequestedGroup] = useState("");
@@ -29,7 +30,7 @@ export function EventCreator() {
       setGroupsLoading(false);
       setGroups(nextGroups);
       setGroupId((current) => current || (nextGroups.some((group) => group.id === requestedGroup) ? requestedGroup : nextGroups[0]?.id || ""));
-    }, () => { setGroupsLoading(false); setError("Couldn’t load your groups. Check your Firestore rules."); });
+    }, (cause) => { setGroupsLoading(false); setError(`Couldn’t load your groups: ${cause.message}`); });
   }, [user, requestedGroup]);
 
   async function createEvent(event: FormEvent<HTMLFormElement>) {
@@ -38,6 +39,8 @@ export function EventCreator() {
     if (!user) { setError("Sign in before creating an event."); return; }
     if (!groupId) { setError("Create or choose a group before starting an event."); return; }
     if (description.trim().length < 8) { setError("Tell us a little more about the outing."); return; }
+    const selectedDate = eventDate ? new Date(eventDate) : null;
+    if (selectedDate && Number.isNaN(selectedDate.getTime())) { setError("Choose a valid event date."); return; }
     setSubmitting(true);
     try {
       const eventRef = doc(collection(db, "events"));
@@ -54,7 +57,7 @@ export function EventCreator() {
         chatImportId: null,
         participantIds: [user.uid],
         participantCount: 1,
-        dateRange: { start: null, end: null },
+        dateRange: { start: selectedDate ? Timestamp.fromDate(selectedDate) : null, end: null },
         locationHint: null,
         budgetHint: { min: null, max: null },
         currency: "INR",
@@ -103,6 +106,7 @@ export function EventCreator() {
 
   return <form className="describe-row" onSubmit={createEvent}>
     {groupsLoading ? <p className="subtle">Loading your groups…</p> : groups.length > 0 ? <label className="event-group-select">Group<select value={groupId} onChange={(event) => setGroupId(event.target.value)}>{groups.map((group) => <option key={group.id} value={group.id}>{group.name}</option>)}</select></label> : <p className="subtle">You need a group before creating an event. <Link href="/groups/new">Create a group →</Link></p>}
+    <label className="event-date-select">Date (optional)<input type="datetime-local" value={eventDate} onChange={(event) => setEventDate(event.target.value)} /></label>
     <input required value={description} onChange={(event) => setDescription(event.target.value)} placeholder="e.g. Low-key birthday dinner this month, under ₹1,000 each…"/><button className="button button-primary" disabled={loading || submitting || !groups.length}>{submitting ? "Creating…" : "Create event →"}</button>{error && <p className="form-error creator-error">{error}</p>}
   </form>;
 }

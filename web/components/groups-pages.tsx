@@ -13,7 +13,7 @@ export function GroupsPageContent() {
   const { user } = useAuth();
   const [groups, setGroups] = useState<Group[]>([]);
   const [error, setError] = useState("");
-  useEffect(() => user ? subscribeToMyGroups(user.uid, setGroups, () => setError("Couldn’t load groups. Check the Firestore rules and try again.")) : undefined, [user]);
+  useEffect(() => user ? subscribeToMyGroups(user.uid, setGroups, (cause) => setError(`Couldn’t load groups: ${cause.message}`)) : undefined, [user]);
 
   return <AppShell><AppHeader title="Your groups" subtitle="The people you make plans with." />
     {error && <p className="form-error" role="alert">{error}</p>}
