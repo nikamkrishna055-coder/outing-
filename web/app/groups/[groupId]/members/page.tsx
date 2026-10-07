@@ -1,3 +1,5 @@
-import Link from "next/link";
-import { AppHeader, AppShell } from "../../../../components/app-shell";
-export default function MembersPage() { const people=[["PK","Pushkar","Organizer","100%"],["RS","Riya","Member","92%"],["AM","Aman","Member","88%"],["NK","Nikhil","Member","95%"],["SJ","Sia","Member","80%"]]; return <AppShell><AppHeader title="Group members" subtitle="The Office Gang · 5 members"/><section className="card members-card"><div className="card-top"><h2>Everyone in the group</h2><div><button className="button button-secondary">Regenerate link</button> <Link className="button button-primary" href="/join/office-october">Invite</Link></div></div>{people.map(([initials,name,role,rate])=><div className="member-list-row" key={name}><span className="avatar">{initials}</span><b>{name}</b><span className={role === "Organizer" ? "role-organizer" : "role-member"}>{role}</span><span>{rate} response rate</span><button>•••</button></div>)}</section></AppShell> }
+import { GroupMembersPageContent } from "../../../../components/groups-pages";
+
+export default function MembersPage() {
+  return <GroupMembersPageContent />;
+}

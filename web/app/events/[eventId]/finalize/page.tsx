@@ -1,2 +1,5 @@
 import { EventWorkspace } from "../../../../components/event-workspace";
-export default function FinalizePage() { return <EventWorkspace view="finalize"/>; }
+
+export default function EventViewPage() {
+  return <EventWorkspace view="finalize" />;
+}

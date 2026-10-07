@@ -1,2 +1,5 @@
 import { EventWorkspace } from "../../../../components/event-workspace";
-export default function DeadlockPage() { return <EventWorkspace view="deadlock"/>; }
+
+export default function EventViewPage() {
+  return <EventWorkspace view="deadlock" />;
+}

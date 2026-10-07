@@ -1,2 +1,5 @@
 import { EventWorkspace } from "../../../../components/event-workspace";
-export default function SimulatorPage() { return <EventWorkspace view="simulator"/>; }
+
+export default function EventViewPage() {
+  return <EventWorkspace view="simulator" />;
+}

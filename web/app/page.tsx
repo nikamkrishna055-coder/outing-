@@ -1,17 +1,11 @@
 import Link from "next/link";
 
-const plans = [
-  { name: "Rooftop cinema & dinner", time: "Saturday · 6:30 PM", cost: "₹650–₹900", fit: "96%", icon: "🎬", tone: "lavender" },
-  { name: "Bowling at Strike", time: "Sunday · 5:00 PM", cost: "₹550–₹750", fit: "88%", icon: "🎳", tone: "blue" },
-  { name: "Pottery & coffee", time: "Saturday · 4:00 PM", cost: "₹700–₹950", fit: "82%", icon: "🏺", tone: "peach" },
-];
-
 export default function Home() {
   return (
     <main className="marketing-page">
       <nav className="marketing-nav">
         <Link href="/" className="brand"><span className="brand-mark">◒</span>out<span>ing</span></Link>
-        <div className="nav-links"><a href="#how">How it works</a><Link href="/dashboard">Login</Link><Link href="/dashboard" className="button button-primary">Get started <span>→</span></Link></div>
+        <div className="nav-links"><a href="#how">How it works</a><Link href="/login">Login</Link><Link href="/login" className="button button-primary">Get started <span>→</span></Link></div>
       </nav>
 
       <section className="hero-section">
@@ -20,24 +14,16 @@ export default function Home() {
         <p className="hero-copy">Outing turns a noisy group chat into one plan that fits everyone — time, taste, budget and all.</p>
         <div className="planner-box">
           <div className="planner-label">✦ Plan our next outing</div>
-          <div className="planner-input-row"><span>My friends want a relaxed Saturday evening under ₹900…</span><Link href="/events/demo/plan" className="send-button" aria-label="Generate plans">↑</Link></div>
-          <div className="example-row"><span>Try one:</span><button>&ldquo;Something outdoors this Sunday&rdquo;</button><button>&ldquo;Birthday dinner for 6&rdquo;</button></div>
+          <div className="planner-input-row"><span>Sign in to start planning with your group</span><Link href="/login" className="send-button" aria-label="Sign in">→</Link></div>
+          <div className="example-row"><span>Your data:</span><span>Groups, ideas and event preferences saved to Firestore.</span></div>
         </div>
         <div className="hero-actions"><Link className="button button-primary large" href="/events/new">Plan an outing <span>→</span></Link><Link className="button button-secondary large" href="/events/new">◌ &nbsp; Import WhatsApp chat</Link></div>
       </section>
 
       <section className="preview-section">
         <div className="section-kicker">YOUR GROUP, IN SYNC</div>
-        <div className="section-heading-row"><h2>Three ways to make<br />this weekend count.</h2><p>We look at what everyone wants,<br />then make the trade-offs clear.</p></div>
-        <div className="landing-plan-grid">
-          {plans.map((plan, i) => <article key={plan.name} className={`landing-plan ${i === 0 ? "featured" : ""}`}>
-            <div className={`plan-art ${plan.tone}`}><span>{plan.icon}</span>{i === 0 && <b>Best fit</b>}</div>
-            <div className="plan-card-top"><span className="muted-label">PLAN {String.fromCharCode(65 + i)}</span><span className="small-score">{plan.fit} fit</span></div>
-            <h3>{plan.name}</h3><p>{plan.time}</p>
-            <div className="plan-meta"><strong>{plan.cost}</strong><span>⌖ 18 min away</span></div>
-            <Link href="/events/demo/plan" className="plan-link">See why it works <span>→</span></Link>
-          </article>)}
-        </div>
+        <div className="section-heading-row"><h2>Make a plan<br />that works for everyone.</h2><p>Bring your people together, save preferences privately, and keep event details in one shared place.</p></div>
+        <div className="landing-plan-grid"><article className="landing-plan featured"><div className="plan-art lavender"><span>👥</span></div><h3>Create a group</h3><p>Keep friends and recurring outings together.</p></article><article className="landing-plan"><div className="plan-art blue"><span>✦</span></div><h3>Collect ideas</h3><p>Give everyone a place to suggest what to do.</p></article><article className="landing-plan"><div className="plan-art peach"><span>✓</span></div><h3>Make the call</h3><p>Use a shared event workspace to settle on a plan.</p></article></div>
       </section>
 
       <section id="how" className="how-section">

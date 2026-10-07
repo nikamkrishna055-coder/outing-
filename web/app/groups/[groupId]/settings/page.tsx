@@ -1,2 +1,5 @@
-import { AppHeader, AppShell } from "../../../../components/app-shell";
-export default function GroupSettingsPage() { return <AppShell><AppHeader title="Group settings" subtitle="The Office Gang"/><div className="settings-stack"><section className="card settings-card"><h2>General</h2><label>Group name<input defaultValue="The Office Gang"/></label><label>Description<input defaultValue="After-hours plans that actually happen."/></label><button className="button button-primary">Save changes</button></section><section className="card settings-card"><h2>Notifications</h2>{["New plan activity", "Response reminders", "Payment updates"].map(label=><div className="toggle-setting" key={label}><span>{label}</span><button className="toggle active" aria-label={`Toggle ${label}`}/></div>)}</section><section className="danger-card"><h2>Danger zone</h2><p>Leaving removes you from this group’s plans.</p><button>Leave group</button><button>Delete group</button></section></div></AppShell> }
+import { GroupSettingsForm } from "../../../../components/group-settings-form";
+
+export default function GroupSettingsPage() {
+  return <GroupSettingsForm />;
+}

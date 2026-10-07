@@ -1,7 +1,7 @@
 "use client";
 
-import { createUserWithEmailAndPassword, signInWithEmailAndPassword } from "firebase/auth";
-import { doc, serverTimestamp, setDoc } from "firebase/firestore";
+import { createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile } from "firebase/auth";
+import { doc, getDoc, serverTimestamp, setDoc } from "firebase/firestore";
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
 import { auth, db } from "../lib/firebase";
@@ -32,13 +32,27 @@ export function AuthForm() {
       const credential = isRegistering
         ? await createUserWithEmailAndPassword(auth, email.trim(), password)
         : await signInWithEmailAndPassword(auth, email.trim(), password);
+      const registeredName = displayName.trim();
+      if (isRegistering && registeredName) await updateProfile(credential.user, { displayName: registeredName });
 
-      if (isRegistering) {
-        await setDoc(doc(db, "users", credential.user.uid), {
+      const profileRef = doc(db, "users", credential.user.uid);
+      const profile = await getDoc(profileRef);
+      const now = serverTimestamp();
+      if (isRegistering || !profile.exists()) {
+        await setDoc(profileRef, {
+          name: registeredName || credential.user.displayName || credential.user.email?.split("@")[0] || "Friend",
           email: credential.user.email,
-          displayName: displayName.trim() || credential.user.email?.split("@")[0] || "Friend",
-          createdAt: serverTimestamp(),
-        });
+          phone: credential.user.phoneNumber,
+          avatarUrl: credential.user.photoURL,
+          isAnonymous: credential.user.isAnonymous,
+          groupIds: [],
+          settings: { pushEnabled: true, emailEnabled: true, locale: "en-IN" },
+          createdAt: now,
+          updatedAt: now,
+          lastActiveAt: now,
+        }, { merge: true });
+      } else {
+        await setDoc(profileRef, { email: credential.user.email, isAnonymous: credential.user.isAnonymous, updatedAt: now, lastActiveAt: now }, { merge: true });
       }
       router.push("/dashboard");
     } catch (nextError) {

@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect } from "react";
 import { signOut } from "firebase/auth";
 import { auth } from "../lib/firebase";
 import { useAuth } from "./auth-provider";
@@ -11,9 +12,7 @@ type IconName = "home" | "groups" | "events" | "calendar" | "payments" | "import
 const nav: Array<[IconName, string, string]> = [
   ["home", "Dashboard", "/dashboard"],
   ["groups", "Groups", "/groups"],
-  ["events", "Events", "/events/demo/plan"],
-  ["calendar", "Calendar", "/events/demo/availability"],
-  ["payments", "Payments", "/events/demo/payments"],
+  ["events", "Events", "/events"],
 ];
 
 function Icon({ name, size = 18 }: { name: IconName; size?: number }) {
@@ -35,6 +34,14 @@ function Icon({ name, size = 18 }: { name: IconName; size?: number }) {
 
 export function AppShell({ children }: Readonly<{ children: React.ReactNode }>) {
   const pathname = usePathname();
+  const router = useRouter();
+  const { user, loading } = useAuth();
+  useEffect(() => {
+    if (!loading && !user) router.replace("/login");
+  }, [loading, user, router]);
+
+  if (loading || !user) return <main className="system-page"><p>{loading ? "Checking your account…" : "Taking you to sign in…"}</p></main>;
+
   const isActive = (label: string, href: string) => {
     if (label === "Dashboard") return pathname === href;
     if (label === "Groups") return pathname.startsWith("/groups");
@@ -50,7 +57,7 @@ export function AppShell({ children }: Readonly<{ children: React.ReactNode }>) 
       <span className="nav-section-label">MAIN MENU</span>
       <nav className="side-nav">{nav.map(([icon, label, href]) => <Link className={isActive(label, href) ? "active" : ""} href={href} key={label}><span className="side-icon"><Icon name={icon}/></span>{label}</Link>)}</nav>
       <span className="nav-section-label" style={{ marginTop: 28 }}>MORE</span>
-      <nav className="side-nav"><Link href="/events/import"><span className="side-icon"><Icon name="import"/></span>Import chat</Link><Link href="/dashboard"><span className="side-icon"><Icon name="bell"/></span>Notifications</Link><Link className={pathname === "/profile" ? "active" : ""} href="/profile"><span className="side-icon"><Icon name="profile"/></span>Profile</Link></nav>
+      <nav className="side-nav"><Link className={pathname === "/profile" ? "active" : ""} href="/profile"><span className="side-icon"><Icon name="profile"/></span>Profile</Link></nav>
       <div className="sidebar-bottom"><p>Bring the whole crew</p><span>One link is all your friends need to join.</span><Link href="/events/new" className="button button-primary">Invite friends</Link></div>
     </aside>
     <main className="workspace">{children}</main>
@@ -58,7 +65,7 @@ export function AppShell({ children }: Readonly<{ children: React.ReactNode }>) 
       <Link className={pathname === "/dashboard" ? "active" : ""} href="/dashboard"><Icon name="home"/><span>Home</span></Link>
       <Link className={pathname.startsWith("/groups") ? "active" : ""} href="/groups"><Icon name="groups"/><span>Groups</span></Link>
       <Link className="mobile-create" href="/events/new" aria-label="Create event"><Icon name="plus" size={23}/></Link>
-      <Link className={pathname.startsWith("/events") ? "active" : ""} href="/events/demo/plan"><Icon name="events"/><span>Events</span></Link>
+      <Link className={pathname.startsWith("/events") ? "active" : ""} href="/events"><Icon name="events"/><span>Events</span></Link>
       <Link className={pathname === "/profile" ? "active" : ""} href="/profile"><Icon name="profile"/><span>Profile</span></Link>
     </nav>
   </div>;
@@ -66,7 +73,7 @@ export function AppShell({ children }: Readonly<{ children: React.ReactNode }>) 
 
 export function AppHeader({ title, subtitle }: { title: string; subtitle: string }) {
   const { user } = useAuth();
-  const displayName = user?.displayName || user?.email?.split("@")[0] || "Pushkar";
+  const displayName = user?.displayName || user?.email?.split("@")[0] || "Friend";
   const initials = displayName.slice(0, 2).toUpperCase();
-  return <header className="app-header"><div className="header-copy"><span className="header-eyebrow">YOUR OUTINGS</span><h1>{title}</h1><p>{subtitle}</p></div><div className="header-tools"><label className="search-wrap"><input className="search" aria-label="Search" placeholder="Search anything"/><Icon name="search" size={16}/></label><button className="circle-tool" aria-label="Notifications"><Icon name="bell" size={17}/><i className="notice-dot" /></button><Link className="circle-tool" aria-label="Settings" href="/profile"><Icon name="settings" size={17}/></Link><div className="user-mini"><span className="avatar">{initials}</span><div><b>{displayName}</b><span>{user ? "Signed in" : "Organizer"}</span></div>{user && <button className="sign-out-mini" onClick={() => void signOut(auth)}>Sign out</button>}</div></div></header>;
+  return <header className="app-header"><div className="header-copy"><span className="header-eyebrow">YOUR OUTINGS</span><h1>{title}</h1><p>{subtitle}</p></div><div className="header-tools"><label className="search-wrap"><input className="search" aria-label="Search" placeholder="Search anything"/><Icon name="search" size={16}/></label><button className="circle-tool" aria-label="Notifications"><Icon name="bell" size={17}/><i className="notice-dot" /></button><Link className="circle-tool" aria-label="Settings" href="/profile"><Icon name="settings" size={17}/></Link><div className="user-mini"><span className="avatar">{initials}</span><div><b>{displayName}</b><span>Signed in</span></div>{user && <button className="sign-out-mini" onClick={() => void signOut(auth)}>Sign out</button>}</div></div></header>;
 }

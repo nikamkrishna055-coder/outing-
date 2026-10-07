@@ -1,3 +1,5 @@
-import Link from "next/link";
-import { AppHeader, AppShell } from "../../components/app-shell";
-export default function GroupsPage() { return <AppShell><AppHeader title="Your groups" subtitle="The people you make plans with."/><section className="group-grid">{[["The Office Gang","5 members","🎬"],["College friends","8 members","🍝"],["Weekend Crew","6 members","🎳"]].map(([name,members,emoji])=><Link className="card group-card" href="/groups/office-gang" key={name}><span>{emoji}</span><h2>{name}</h2><p>{members} · 2 active plans</p><div className="avatar-stack">{["PK","RS","AM","NK"].map(initials=><i className="avatar" key={initials}>{initials}</i>)}</div></Link>)}<Link className="new-group-card" href="/groups/new">＋<b>Create a new group</b><span>Start one link, one plan at a time.</span></Link></section></AppShell> }
+import { GroupsPageContent } from "../../components/groups-pages";
+
+export default function GroupsPage() {
+  return <GroupsPageContent />;
+}
