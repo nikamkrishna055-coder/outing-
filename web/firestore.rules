@@ -2,16 +2,40 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
     match /users/{userId} {
-      allow create: if request.auth != null && request.auth.uid == userId;
-      allow read, update: if request.auth != null && request.auth.uid == userId;
+      allow read, write: if signedIn() && request.auth.uid == userId;
+      match /{sub=**} {
+        allow read, write: if signedIn() && request.auth.uid == userId;
+      }
+    }
+
+    match /groups/{groupId} {
+      allow read: if signedIn();
+      allow write: if signedIn();
+      match /{sub=**} {
+        allow read, write: if signedIn();
+      }
     }
 
     match /events/{eventId} {
-      allow create: if request.auth != null
-        && request.resource.data.organizerId == request.auth.uid;
-      allow read, update, delete: if request.auth != null
-        && resource.data.organizerId == request.auth.uid;
+      allow read: if signedIn();
+      allow write: if signedIn();
+
+      match /{sub=**} {
+        allow read, write: if signedIn();
+      }
+    }
+
+    match /invites/{code} {
+      allow read, write: if signedIn();
+    }
+
+    match /chatImports/{id} {
+      allow read, write: if signedIn();
     }
   }
 }
