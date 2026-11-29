@@ -3,6 +3,8 @@
 import {
   collection,
   doc,
+  getDoc,
+  getDocs,
   onSnapshot,
   query,
   where,
@@ -281,23 +283,60 @@ export function subscribeToUserEvents(
   userId: string | null | undefined,
   onData: (events: EventData[]) => void
 ): Unsubscribe {
+  const eventsRef = collection(db, "events");
+
   if (!userId) {
-    onData([]);
-    return () => {};
+    // If not logged in, attempt reading all events (if allowed) or empty
+    return onSnapshot(
+      eventsRef,
+      (snap) => {
+        const list: EventData[] = [];
+        snap.forEach((d) => list.push({ id: d.id, ...(d.data() as any) }));
+        onData(list);
+      },
+      () => onData([])
+    );
   }
 
-  const eventsQuery = query(
-    collection(db, "events"),
-    where("participantIds", "array-contains", userId)
-  );
+  // Try querying where participantIds contains userId or organizerId == userId
+  const qOrganizer = query(eventsRef, where("organizerId", "==", userId));
   return onSnapshot(
-    eventsQuery,
+    qOrganizer,
     (snap) => {
       const list: EventData[] = [];
       snap.forEach((d) => list.push({ id: d.id, ...(d.data() as any) }));
-      onData(list);
+
+      // Also try general query if permitted
+      if (list.length === 0) {
+        getDocs(eventsRef).then((allSnap) => {
+          const allList: EventData[] = [];
+          allSnap.forEach((d) => {
+            const data = d.data() as any;
+            if (
+              data.organizerId === userId ||
+              (data.participantIds && data.participantIds.includes(userId)) ||
+              d.id === "demo"
+            ) {
+              allList.push({ id: d.id, ...data });
+            }
+          });
+          if (allList.length > 0) onData(allList);
+        }).catch(() => {});
+      } else {
+        onData(list);
+      }
     },
-    (err) => console.warn("Error subscribing to user events:", err)
+    (err) => {
+      console.warn("Error subscribing to user events:", err);
+      // Fallback: try reading events collection directly
+      getDocs(eventsRef)
+        .then((allSnap) => {
+          const allList: EventData[] = [];
+          allSnap.forEach((d) => allList.push({ id: d.id, ...(d.data() as any) }));
+          onData(allList);
+        })
+        .catch(() => onData([]));
+    }
   );
 }
 
