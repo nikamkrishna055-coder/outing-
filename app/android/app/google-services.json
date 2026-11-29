@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1062232639653",
+    "project_id": "codeastra-927b0",
+    "storage_bucket": "codeastra-927b0.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1062232639653:android:d78ae9e0f424e0f24d254c",
+        "android_client_info": {
+          "package_name": "com.example.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDHwfFRwnUqP5oNXS37bZx7HKRyliq_QSA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
